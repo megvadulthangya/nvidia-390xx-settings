@@ -8,7 +8,7 @@
 pkgbase=nvidia-390xx-settings
 pkgname=('nvidia-390xx-settings' 'libxnvctrl-390xx')
 pkgver=390.157
-pkgrel=3
+pkgrel=4
 pkgdesc='Tool for configuring the NVIDIA graphics driver'
 url='https://github.com/NVIDIA/nvidia-settings'
 arch=('x86_64')
@@ -42,6 +42,7 @@ build() {
 package_nvidia-390xx-settings() {
   depends=('jansson' 'gtk3' 'libxv' 'libvdpau' "nvidia-utils=${pkgver}" "libxnvctrl=${pkgver}")
   provides=("nvidia-settings=${pkgver}")
+  conflicts=('nvidia-settings')
 
   cd nvidia-settings-${pkgver}
   make DESTDIR="${pkgdir}" install
@@ -62,6 +63,7 @@ package_libxnvctrl-390xx() {
   depends=('libxext')
   pkgdesc='NVIDIA NV-CONTROL X extension'
   provides=('libXNVCtrl.so' "libxnvctrl=${pkgver}")
+  conflicts=('libxnvctrl')
 
   cd nvidia-settings-${pkgver}
   install -Dm 644 doc/{NV-CONTROL-API.txt,FRAMELOCK.txt} -t "${pkgdir}/usr/share/doc/${pkgname}"
