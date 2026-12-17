@@ -1,17 +1,28 @@
-# Maintainer: Jonathon Fernyhough <jonathon+m2x+dev>
+# Maintainer: Gyöngyösi Gábor <gabor at gshoots dot hu>
+# Contributor: Jonathon Fernyhough <jonathon+m2x+dev>
 # Contributor: vnctdj
 # Contributor: Alonso Rodriguez <alonsorodi20 (at) gmail (dot) com>
 # Contributor: Sven-Hendrik Haase <svenstaro@gmail.com>
 
-pkgbase=nvidia-390xx-settings
-pkgname=('nvidia-390xx-settings' 'libxnvctrl-390xx')
+pkgbase=nvidia-390xx-settings-debian-based
+pkgname=('nvidia-390xx-settings-debian-based' 'libxnvctrl-390xx-debian-based')
 pkgver=390.157
 pkgrel=1
 pkgdesc='Tool for configuring the NVIDIA graphics driver, 390xx legacy branch'
 url='https://github.com/NVIDIA/nvidia-settings'
 arch=('x86_64')
 license=('GPL2')
-makedepends=('git' 'inetutils' 'jansson' 'gtk2' 'gtk3' 'libxv' 'libvdpau' 'nvidia-390xx-utils' 'libxext')
+makedepends=(
+    'git'
+    'inetutils'
+    'jansson'
+    'gtk2'
+    'gtk3'
+    'libxv'
+    'libvdpau'
+    "nvidia-390xx-utils-debian-based=${pkgver}"
+    'libxext'
+)
 options=('staticlibs')
 source=(nvidia-settings-${pkgver}.tar.gz::https://github.com/NVIDIA/nvidia-settings/archive/${pkgver}.tar.gz
         libxnvctrl_so.patch
@@ -36,10 +47,10 @@ build() {
   make -C src/libXNVCtrl
 }
 
-package_nvidia-390xx-settings() {
-  depends=('jansson' 'gtk3' 'libxv' 'libvdpau' 'nvidia-390xx-utils' 'libxnvctrl-390xx')
-  conflicts=('nvidia-settings')
-  provides=('nvidia-settings')
+package_nvidia-390xx-settings-debian-based() {
+  depends=('jansson' 'gtk3' 'libxv' 'libvdpau' "nvidia-390xx-utils-debian-based=${pkgver}" "libxnvctrl-390xx-debian-based=${pkgver}")
+  conflicts=('nvidia-settings' 'nvidia-390xx-settings')
+  provides=("nvidia-settings=${pkgver}")
 
   cd nvidia-settings-${pkgver}
   make DESTDIR="${pkgdir}" install
@@ -56,15 +67,15 @@ package_nvidia-390xx-settings() {
   rm "$pkgdir/usr/lib/libnvidia-gtk2.so.$pkgver"
 }
 
-package_libxnvctrl-390xx() {
+package_libxnvctrl-390xx-debian-based() {
   depends=('libxext')
   pkgdesc='NVIDIA NV-CONTROL X extension, 390xx legacy branch'
-  provides=('libxnvctrl' 'libXNVCtrl.so')
-  conflicts=('libxnvctrl')
+  provides=("libxnvctrl=${pkgver}" 'libXNVCtrl.so')
+  conflicts=('libxnvctrl' 'libxnvctrl-390xx')
 
   cd nvidia-settings-${pkgver}
-  install -Dm 644 doc/{NV-CONTROL-API.txt,FRAMELOCK.txt} -t "${pkgdir}/usr/share/doc/${pkgname}"
-  install -Dm 644 samples/{Makefile,README,*.c,*.h,*.mk} -t "${pkgdir}/usr/share/doc/${pkgname}/samples"
+  install -Dm 644 doc/{NV-CONTROL-API.txt,FRAMELOCK.txt} -t "${pkgdir}/usr/share/doc/libxnvctrl-390xx"
+  install -Dm 644 samples/{Makefile,README,*.c,*.h,*.mk} -t "${pkgdir}/usr/share/doc/libxnvctrl-390xx/samples"
 
   cd src/libXNVCtrl
   install -Dm 644 *.h -t "${pkgdir}/usr/include/NVCtrl"
